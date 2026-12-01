@@ -1,7 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
+import authSlice from "./slices/authSlice";
 
 export const store = configureStore({
-  reducer: {},
+  reducer: { auth: authSlice },
 });
 
 // Infer the `RootState`, `AppDispatch`, and `AppStore` types from the store itself

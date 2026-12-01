@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import Loading from "../components/Loading";
 import { authService } from "../services/authService";
+import { useAppSelector } from "../hooks/storeHooks";
+import { selectAuthStatus } from "../store/slices/authSlice";
 
 const ProtectedRoutes = () => {
-  const [authStatus, setAuthStatus] = useState<
+  /* const [authStatus, setAuthStatus] = useState<
     "checking" | "authenticated" | "unauthenticated"
   >("checking");
 
@@ -39,6 +41,12 @@ const ProtectedRoutes = () => {
   ) : (
     <Navigate to="/" replace />
   );
+};*/
+
+  const status = useAppSelector(selectAuthStatus);
+  if (status === "unknown") return <Loading fullPage />;
+  if (status === "unauthenticated") return <Navigate to="/login" replace />;
+  return <Outlet />;
 };
 
 export default ProtectedRoutes;

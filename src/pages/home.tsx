@@ -6,13 +6,28 @@ import { getErrorMessage } from "../api/getErrorMessage";
 import { useToast } from "../contexts/ToastContext";
 import { useNavigate } from "react-router-dom";
 import type { User } from "../types/User";
+import { useSelector } from "react-redux";
+import {
+  fetchCurrentUser,
+  logout,
+  selectUser,
+} from "../store/slices/authSlice";
+import { useAppDispatch, useAppSelector } from "../hooks/storeHooks";
 
 export const Home = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  //const [user, setUser] = useState<User | null>(null);
+  const user = useAppSelector(selectUser);
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+  const dispatch = useAppDispatch();
+
+  // Fetch the current user when the component mounts
   useEffect(() => {
+    dispatch(fetchCurrentUser());
+  }, [dispatch]);
+
+  /* useEffect(() => {
     authService
       .getCurrentUser()
       .then((response) => {
@@ -25,16 +40,11 @@ export const Home = ({ children }: { children: React.ReactNode }) => {
           getErrorMessage(error, "Failed to load your profile."),
         );
       });
-  }, [showToast]);
+  }, [showToast]);*/
 
   async function handleLogout() {
-    try {
-      await authService.logout();
-      // showToast("success", "Logged out successfully.");
-      navigate("/");
-    } catch {
-      showToast("error", "Failed to log out. Please try again.");
-    }
+    await dispatch(logout());
+    navigate("/");
   }
 
   const userName = user ? `${user.firstname} ${user.lastname}` : "";

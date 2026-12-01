@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Car } from "lucide-react";
 import { authService } from "../../services/authService";
 import { getErrorMessage } from "../../api/getErrorMessage";
 import { useToast } from "../../contexts/ToastContext";
+import { useAppDispatch, useAppSelector } from "../../hooks/storeHooks";
+import { login } from "../../store/slices/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -13,9 +15,16 @@ function Login() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
 
-  function handleSubmit(e: { preventDefault: () => void }) {
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((state) => state.auth.loading);
+
+  const from = location.state?.from?.pathname ?? "/cars";
+
+  async function handleSubmit(e: { preventDefault: () => void }) {
+    console.log("Form submitted with email:", email, "and password:", password);
     e.preventDefault();
     setError("");
 
@@ -27,7 +36,7 @@ function Login() {
     }
 
     setIsSubmitting(true);
-    authService
+    /*authService
       .login({ email, password })
       .then(() => {
         showToast("success", "Logged in successfully.");
@@ -40,7 +49,16 @@ function Login() {
       })
       .finally(() => {
         setIsSubmitting(false);
-      });
+      });*/
+    // use the store to handle login instead of the authService directly
+    try {
+      await dispatch(login({ email, password })).unwrap();
+      showToast("success", "Logged in successfully.");
+      navigate(from, { replace: true });
+    } catch (message) {
+      setError(message as string);
+      showToast("error", message as string);
+    }
   }
 
   return (

@@ -4,9 +4,17 @@ import useFetch from "../hooks/useFetch";
 import type { Client } from "../types/Client";
 import Loading from "../components/Loading";
 import Error from "../components/Error";
+import { useGetClientsQuery } from "../store/clientsApi";
 
 const ClientsList = () => {
-  const { data: clients, loading, error } = useFetch<Client>("/api/clients");
+  //const { data: clients, loading, error } = useFetch<Client>("/api/clients");
+  const {
+    data: clients = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetClientsQuery();
   const [columns, setListColumns] = useState<Column[]>([]);
   const [rows, setListRows] = useState<Record<string, any>[]>([]);
 
@@ -25,7 +33,7 @@ const ClientsList = () => {
 
   return (
     <>
-      {loading && <Loading label="loading clients..." />}
+      {isLoading && <Loading label="loading clients..." />}
       {error && (
         <Error
           message="Failed to load clients."

@@ -8,6 +8,7 @@ import apiClient from "../api/client.api";
 import type { Car } from "../types/Car";
 import { useToast } from "../contexts/ToastContext";
 import { getErrorMessage } from "../api/getErrorMessage";
+import { useGetClientsQuery } from "../store/clientsApi";
 
 const BookingFlow = () => {
   const { carId } = useParams();
@@ -17,7 +18,14 @@ const BookingFlow = () => {
   const [car, setCar] = useState<Car | null>(null);
   const [client, setClient] = useState<Client | null>(null);
 
-  const { data: clients } = useFetch<Client>("/api/clients");
+  // const { data: clients } = useFetch<Client>("/api/clients");
+  const {
+    data: clients = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetClientsQuery();
 
   const [columns, setListColumns] = useState<Column[]>([]);
   const [rows, setListRows] = useState<Record<string, any>[]>([]);

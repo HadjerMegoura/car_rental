@@ -1,51 +1,24 @@
-import { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import Loading from "../components/Loading";
-import { authService } from "../services/authService";
-import { useAppSelector } from "../hooks/storeHooks";
-import { selectAuthStatus } from "../store/slices/authSlice";
+import { useAppDispatch, useAppSelector } from "../hooks/storeHooks";
+import { fetchCurrentUser, selectAuthStatus } from "../store/slices/authSlice";
 
+// ProtectedRoute.tsx
 const ProtectedRoutes = () => {
-  /* const [authStatus, setAuthStatus] = useState<
-    "checking" | "authenticated" | "unauthenticated"
-  >("checking");
+  const dispatch = useAppDispatch();
+  const status = useAppSelector(selectAuthStatus);
+  const location = useLocation();
 
   useEffect(() => {
-    let active = true;
+    if (status === "unknown") dispatch(fetchCurrentUser());
+  }, [status, dispatch]);
 
-    authService
-      .getCurrentUser()
-      .then((response) => {
-        if (active) {
-          setAuthStatus(response.data ? "authenticated" : "unauthenticated");
-        }
-      })
-      .catch((error) => {
-        console.error("Failed to fetch user data:", error);
-        if (active) {
-          setAuthStatus("unauthenticated");
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (authStatus === "checking") {
-    return <Loading label="Checking your session..." fullPage />;
+  if (status === "unknown")
+    return <Loading fullPage label="Checking your session..." />;
+  if (status === "unauthenticated") {
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
-
-  return authStatus === "authenticated" ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/" replace />
-  );
-};*/
-
-  const status = useAppSelector(selectAuthStatus);
-  if (status === "unknown") return <Loading fullPage />;
-  if (status === "unauthenticated") return <Navigate to="/login" replace />;
   return <Outlet />;
 };
 

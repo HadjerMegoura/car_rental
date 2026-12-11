@@ -9,17 +9,28 @@ import Error from "../components/Error";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import Loading from "../components/Loading";
+import { useGetUsersQuery } from "../store/usersAPI";
 
 function UsersList() {
   const usersUrl = "/user/all";
 
-  const { data: users, loading, error } = useFetch<User>(usersUrl);
+  const [filters, setFilters] = useState<Record<string, string>>({});
+
+  //const { data: users, loading, error } = useFetch<User>(usersUrl);
+
+  const {
+    data: users = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetUsersQuery(filters);
 
   const [listColumns, setListColumns] = useState<Column[]>([]);
   const [listData, setListData] = useState<Record<string, any>[]>([]);
 
   const handleSearchChange = (_filters: Record<string, string>) => {
-    // Search filter handling
+    setFilters(_filters);
   };
 
   const navigate = useNavigate();
@@ -75,14 +86,14 @@ function UsersList() {
 
       {/* Table */}
 
-      {loading && <Loading label="loading users..." />}
+      {isLoading && <Loading label="loading users..." />}
       {error && (
         <Error
           message="Failed to load users."
           onRetry={() => window.location.reload()}
         />
       )}
-      {!loading && !error && (
+      {!isLoading && !error && (
         <div className="bg-[#0d1424] rounded-2xl border border-white/10 overflow-hidden">
           <List
             columns={listColumns}

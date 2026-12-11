@@ -6,12 +6,16 @@ import type { Car as CarType } from "../types/Car";
 import apiClient from "../api/client.api";
 import { getErrorMessage } from "../api/getErrorMessage";
 import { useToast } from "../contexts/ToastContext";
+import { useAddCarMutation, useUpdateCarMutation } from "../store/carsAPI";
 
 function CarDetails() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { showToast } = useToast();
+
+  const [addCar, { isLoading: isSaving }] = useAddCarMutation();
+  const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
 
   const carDataObjectInitialization = {
     name: "",
@@ -54,7 +58,7 @@ function CarDetails() {
     }
   }
 
-  const handleAddCar = () => {
+  const handleAddCar = async () => {
     const carObject = {
       name: carForm.name,
       brand: carForm.brand,
@@ -66,25 +70,21 @@ function CarDetails() {
     };
 
     if (id && parseInt(id) !== 0) {
-      apiClient
-        .patch(`/api/cars`, carObject)
-        .then((_response) => {
-          navigate("/cars");
-        })
-        .catch((error) => {
-          console.error("Error updating car:", error);
-          showToast("error", getErrorMessage(error, "Failed to update car."));
-        });
+      try {
+        await updateCar({ ...carObject, id: parseInt(id) }).unwrap();
+        showToast("success", "Car updated successfully.");
+        navigate("/cars");
+      } catch (error) {
+        showToast("error", getErrorMessage(error, "Failed to update car."));
+      }
     } else {
-      apiClient
-        .post("/api/cars", carObject)
-        .then((_response) => {
-          navigate("/cars");
-        })
-        .catch((error) => {
-          console.error("Error adding car:", error);
-          showToast("error", getErrorMessage(error, "Failed to add car."));
-        });
+      try {
+        await addCar({ ...carObject }).unwrap();
+        showToast("success", "Car added successfully.");
+        navigate("/cars");
+      } catch (error) {
+        showToast("error", getErrorMessage(error, "Failed to add car."));
+      }
     }
   };
 

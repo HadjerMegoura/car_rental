@@ -24,6 +24,7 @@ export const Home = ({ children }: { children: React.ReactNode }) => {
 
   // Fetch the current user when the component mounts
   useEffect(() => {
+    console.log("Home: dispatching fetchCurrentUser");
     dispatch(fetchCurrentUser());
   }, [dispatch]);
 

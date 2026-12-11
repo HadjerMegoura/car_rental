@@ -3,23 +3,25 @@ import { LayoutGrid, List, Plus } from "lucide-react";
 import CardItem from "../components/CardItem";
 import ListItem from "../components/ListItem";
 import Filter from "../components/Filter";
-import useFetch from "../hooks/useFetch";
 import type { Car } from "../types/Car";
 import { useNavigate } from "react-router-dom";
 import Loading from "../components/Loading";
 import Error from "../components/Error";
+import { useGetCarsQuery } from "../store/carsAPI";
 
 const CarsList = () => {
   const navigate = useNavigate();
   const [carsUrl, setUrl] = useState("/api/cars");
   const [view, setView] = useState<"list" | "grid">("grid"); // grid is default
+  const [filters, setFilters] = useState<Record<string, string>>({});
 
   const {
-    data: cars,
-    loading,
+    data: cars = [],
+    isLoading,
+    isFetching,
     error,
-    emptyResponse: emptyList,
-  } = useFetch<Car>(carsUrl);
+    refetch,
+  } = useGetCarsQuery(filters);
 
   const brandsList = [
     { value: "", label: "All Brands" },
@@ -53,6 +55,8 @@ const CarsList = () => {
 
   const handleSearchChange = (filters: Record<string, string>) => {
     const params = new URLSearchParams();
+
+    setFilters(filters);
 
     Object.entries(filters).forEach(([key, value]) => {
       if (value) {
@@ -140,20 +144,20 @@ const CarsList = () => {
         </div>
       </div>
 
-      {loading && <Loading label="loading cars..." />}
+      {isLoading && <Loading label="isLoading cars..." />}
       {error && (
         <Error
           message="Failed to load cars."
           onRetry={() => window.location.reload()}
         />
       )}
-      {emptyList && (
+      {cars.length === 0 && (
         <p className="text-center text-gray-500">No cars available.</p>
       )}
 
-      {!loading &&
+      {!isLoading &&
         !error &&
-        !emptyList &&
+        !(cars.length === 0) &&
         (view === "grid" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {cars.map((car: Car) => (
